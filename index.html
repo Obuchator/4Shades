@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Самодиагностика: ситуационное руководство</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #dbe3ef;
+      --accent: #2563eb;
+      --accent-soft: #eaf2ff;
+      --ok: #0f766e;
+      --ok-soft: #e8f8f5;
+      --warn: #92400e;
+      --warn-soft: #fff7ed;
+      --danger: #991b1b;
+      --danger-soft: #fef2f2;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    .hero, .card, .result-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #cfe0ff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      margin: 22px 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .q-head {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .q-num {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    label.option {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 14px 14px 48px;
+      position: relative;
+      cursor: pointer;
+      transition: 0.18s ease;
+      background: #fff;
+    }
+
+    label.option:hover {
+      border-color: #bfd1ee;
+      background: #fbfdff;
+    }
+
+    label.option input {
+      position: absolute;
+      left: 14px;
+      top: 17px;
+      margin: 0;
+      transform: scale(1.1);
+    }
+
+    .option-id {
+      display: inline-block;
+      min-width: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: none;
+      white-space: pre-line;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.ok {
+      background: var(--ok-soft);
+      border-color: #b6efe7;
+      color: #0f4c47;
+    }
+
+    .feedback.warn {
+      background: var(--warn-soft);
+      border-color: #f7d8b0;
+      color: #7a3b00;
+    }
+
+    .feedback.info {
+      background: #f8fafc;
+      border-color: var(--line);
+      color: #334155;
+    }
+
+    .actions {
+      position: sticky;
+      bottom: 12px;
+      z-index: 10;
+      margin-top: 24px;
+    }
+
+    .actions-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    button.primary:hover { filter: brightness(1.05); }
+
+    button.secondary {
+      background: #eef2f7;
+      color: #334155;
+    }
+
+    button.secondary:hover { background: #e5ebf3; }
+
+    .progress {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .result-card {
+      padding: 24px;
+      margin-top: 24px;
+      display: none;
+    }
+
+    .result-card.show { display: block; }
+
+    .highlight-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border: 1px solid #cfe0ff;
+      margin-top: 16px;
+    }
+
+    .strong-text {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .grow-text {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .error {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .error.show { display: block; }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      h1 { font-size: 28px; }
+      .actions-inner { align-items: stretch; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Самодиагностика: ситуационное руководство</h1>
+      <p>Перед вами короткая диагностика того, как вы ставите задачи, оцениваете готовность сотрудника и подбираете стиль руководства под конкретную ситуацию. После каждого ответа вы увидите комментарий, а в конце — короткий вывод и рекомендацию.</p>
+      <div class="meta">
+        <div class="chip">16 вопросов</div>
+        <div class="chip">Ситуации и кейсы</div>
+        <div class="chip">Мгновенная обратная связь</div>
+        <div class="chip">Итоговые рекомендации</div>
+      </div>
+    </section>
+
+    <form id="testForm" novalidate></form>
+
+    <div class="actions">
+      <div class="actions-inner">
+        <div class="progress" id="progressText">Отвечено: 0 из 16</div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button type="button" class="secondary" id="resetBtn">Сбросить ответы</button>
+          <button type="button" class="primary" id="submitBtn">Показать рекомендации</button>
+        </div>
+      </div>
+      <div id="errorBox" class="error">Ответьте на все вопросы, прежде чем смотреть результат.</div>
+    </div>
+
+    <section id="resultCard" class="result-card"></section>
+  </div>
+
+  <script>
+    const testData = {
+      test_id: "situational_leadership_v1",
+      title: "Самодиагностика: ситуационное руководство",
+      scoring_model: {
+        objective_max_score: 24,
+        behavioral_max_score: 20,
+        objective_weight: 0.7,
+        behavioral_weight: 0.3
+      },
+      result_profiles: [
+        {
+          id: "level_1",
+          min: 0,
+          max: 39,
+          title: "Управление по привычке, а не по ситуации",
+          summary: "Скорее всего, вы часто опираетесь на один удобный для себя стиль и ждете, что сотрудники подстроятся под него сами. Это может работать в простых случаях, но в сложных быстро приводит либо к перегрузу контроля, либо к преждевременной автономии.",
+          strengths_text: "Сильная сторона в том, что вы, вероятно, готовы включаться в работу и не оставлять задачу без внимания.",
+          growth_text: "Зона роста — научиться различать задачу, способность и настрой сотрудника, а затем осознанно менять стиль руководства под конкретную ситуацию. Вам стоит записаться на тренинг «4 оттенка руководства», чтобы перестать управлять по инерции и собрать рабочую систему ситуационного руководства.",
+          cta: "Рекомендуем записаться на тренинг «4 оттенка руководства»."
+        },
+        {
+          id: "level_2",
+          min: 40,
+          max: 59,
+          title: "Частичное понимание, нестабильное применение",
+          summary: "Базовая логика у вас уже есть: вы понимаете, что разным сотрудникам и задачам нужны разные управленческие ходы. Но на практике эта логика пока нестабильна и легко ломается под нагрузкой, срочностью или привычкой действовать по-старому.",
+          strengths_text: "Сильная сторона в том, что у вас уже есть понимание, что не существует одного идеального стиля на все случаи.",
+          growth_text: "Зона роста — точнее диагностировать готовность сотрудника именно по задаче, а не по общему впечатлению, и увереннее менять свое поведение под ситуацию. Вам стоит записаться на тренинг «4 оттенка руководства», чтобы собрать эту логику в устойчивую управленческую практику.",
+          cta: "Рекомендуем записаться на тренинг «4 оттенка руководства»."
+        },
+        {
+          id: "level_3",
+          min: 60,
+          max: 74,
+          title: "Рабочий уровень ситуационного руководства",
+          summary: "Вы уже умеете видеть, что разным задачам и разным состояниям сотрудников нужны разные управленческие подходы. Это отличает вас от руководителя, который просто использует один любимый стиль независимо от контекста.",
+          strengths_text: "Сильная сторона в том, что вы уже умеете связывать задачу, уровень готовности сотрудника и свой способ управления.",
+          growth_text: "Зона роста — тонкость диагностики: точнее различать, где не хватает умений, а где проблема в уверенности, перегрузе, мотивации или ресурсах. Вам стоит записаться на тренинг «4 оттенка руководства», чтобы сделать применение стилей более гибким и точным.",
+          cta: "Рекомендуем записаться на тренинг «4 оттенка руководства»."
+        },
+        {
+          id: "level_4",
+          min: 75,
+          max: 100,
+          title: "Сильная база ситуационного руководства",
+          summary: "Скорее всего, вы уже умеете не только ставить задачу, но и менять свое поведение под уровень готовности сотрудника и контекст задачи. Это сильная база, но даже на этом уровне легко ошибиться, если переоценить опыт сотрудника, перепутать энтузиазм со способностью или недооценить влияние ресурсов и контекста.",
+          strengths_text: "Сильная сторона в том, что вы уже мыслите как гибкий руководитель, а не как человек одного стиля.",
+          growth_text: "Зона роста — в повышении точности: глубже диагностировать причины сбоев, увереннее отличать ошибку стиля от ошибки конструкции задачи и лучше поддерживать партнерство без потери управляемости. Вам стоит записаться на тренинг «4 оттенка руководства», чтобы довести эту практику до более сильного и воспроизводимого уровня.",
+          cta: "Рекомендуем записаться на тренинг «4 оттенка руководства»."
+        }
+      ],
+      questions: [
+        {
+          id: "Q01",
+          section_title: "Блок 1. Ситуации и выбор управленческого действия",
+          question_type: "single_choice",
+          question_text: "Руководитель знает сотрудника как сильного и самостоятельного специалиста. Тот отлично ведет переговоры с текущими клиентами, но впервые получает задачу по запуску нового внутреннего процесса, с которым раньше не работал. Какой первый ход руководителя выглядит сильнее?",
+          options: [
+            { id: "A", text: "Сразу дать больше свободы, потому что сильных сотрудников лучше не перегружать лишним руководством." },
+            { id: "B", text: "Сначала оценить, насколько сотрудник готов именно к этой задаче, а не переносить на нее общую хорошую репутацию." },
+            { id: "C", text: "Сразу передать задачу целиком, а потом уже по результату понять, на каком уровне сотрудник реально находится." },
+            { id: "D", text: "Ориентироваться прежде всего на должность и стаж, потому что они лучше всего показывают, как человек справится." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это типичная ошибка: сильный сотрудник в одной теме не обязательно готов к новой задаче на том же уровне.",
+            B: "Верно. Уровень определяется не по человеку вообще, а по отношению к конкретной задаче.",
+            C: "Такой подход удобен руководителю, но слишком дорог по цене ошибок и срывов.",
+            D: "Стаж и статус полезны как фон, но сами по себе почти ничего не гарантируют по новой задаче."
+          }
+        },
+        {
+          id: "Q02",
+          question_type: "single_choice",
+          question_text: "Сотрудник впервые берет на себя подготовку сложной клиентской демонстрации. Он энергичен, уверен, что «быстро разберется», задает много вопросов, но пока не понимает, каких знаний ему не хватает и как именно строится такая работа. Какой стиль руководителя будет уместнее?",
+          options: [
+            { id: "A", text: "Дать общую цель и не мешать, потому что у человека хороший настрой и важно не убить инициативу лишними указаниями." },
+            { id: "B", text: "Подробно определить, что, как и к какому сроку нужно сделать, показать пример и регулярно проверять промежуточный результат." },
+            { id: "C", text: "В основном слушать и поддерживать, помогая самому сотруднику выбрать вариант действий и не перегружая его готовыми решениями." },
+            { id: "D", text: "Передать всю задачу целиком и контролировать только финальную версию, чтобы сотрудник быстрее почувствовал полную ответственность." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Здесь переоценен настрой и недооценена реальная нехватка способности.",
+            B: "Верно. Когда у человека мало опыта, но много энтузиазма, ему нужна ясная структура, обучение и частый контроль.",
+            C: "Поддержка нужна, но без достаточной директивности сотрудник будет учиться слишком дорого.",
+            D: "Это похоже на веру в человека, но на деле часто означает бросить новичка без нужной опоры."
+          }
+        },
+        {
+          id: "Q03",
+          question_type: "single_choice",
+          question_text: "Сотрудник уже попробовал выполнить новую задачу несколько раз. Он чему-то научился, но прогресс неровный: часть шагов делает верно, часть — нет. Он говорит, что устал ошибаться, начинает сомневаться, иногда раздражается и просит «просто сказать, как сделать нормально». Какой стиль руководителя будет сильнее?",
+          options: [
+            { id: "A", text: "Снова дать пошаговые указания и почти полностью взять контроль на себя, чтобы не терять время на его сомнения." },
+            { id: "B", text: "Дать больше свободы и свести участие к минимуму, потому что человек уже познакомился с задачей и дальше должен собраться сам." },
+            { id: "C", text: "Совмещать объяснение и обучение с поддержкой, обсуждать опасения, объяснять логику и вместе разбирать следующие шаги." },
+            { id: "D", text: "Перевести разговор только в поддержку и обсуждение чувств, чтобы снять напряжение, а к задаче вернуться позднее." }
+          ],
+          correct_answer: "C",
+          points: 2,
+          answer_feedback: {
+            A: "Руководитель может временно ускорить процесс, но высокой ценой: зависимостью и усилением разочарования.",
+            B: "Это слишком раннее ослабление управления: знаний и уверенности пока недостаточно.",
+            C: "Верно. Здесь сотруднику нужен стиль, который и обучает, и поддерживает одновременно.",
+            D: "Если оставить только поддержку, сотрудник получит облегчение, но не получит нужной опоры в работе над задачей."
+          }
+        },
+        {
+          id: "Q04",
+          question_type: "single_choice",
+          question_text: "Сотрудник давно работает в теме, обычно показывает хороший уровень и в целом умеет справляться. Но в новой сложной задаче начал сомневаться, просит подтверждать его решения, осторожничает и иногда чрезмерно перестраховывается. Какой стиль руководителя будет уместнее?",
+          options: [
+            { id: "A", text: "Снова подробно расписать, что и как ему делать, и чаще проверять каждый шаг, чтобы снизить риск ошибки." },
+            { id: "B", text: "Дать задачу полностью на автономию и максимально уйти в сторону, чтобы он не привыкал к поддержке." },
+            { id: "C", text: "Больше слушать, обсуждать варианты, укреплять уверенность и помогать принять решение, не забирая задачу себе." },
+            { id: "D", text: "Сразу передать сотруднику более простую задачу, потому что при сомнениях лучше не рисковать и не нагружать его." }
+          ],
+          correct_answer: "C",
+          points: 2,
+          answer_feedback: {
+            A: "Здесь проблема не столько в нехватке базовых умений, сколько в колебании уверенности.",
+            B: "Полная дистанция может усилить тревогу и ощущение «разбирайся сам».",
+            C: "Верно. Когда способность уже есть, но уверенность нестабильна, руководителю полезнее поддержать, чем усиливать директивность.",
+            D: "Это снижает риск в моменте, но не развивает сотрудника и не помогает ему вернуться к устойчивой уверенности."
+          }
+        },
+        {
+          id: "Q05",
+          question_type: "single_choice",
+          question_text: "Сотрудник давно и стабильно выполняет сложные задачи в своей зоне, сам предлагает улучшения, берет ответственность и обычно приходит не с проблемами, а с решениями. Какой стиль руководителя будет уместнее?",
+          options: [
+            { id: "A", text: "Держать частые контрольные точки и подробно уточнять план, чтобы не потерять прозрачность по работе." },
+            { id: "B", text: "Оставлять ему пространство для автономии, признавать вклад и подключаться в основном по запросу или по финальному результату." },
+            { id: "C", text: "Ставить ему цель и параллельно заново объяснять, как лучше действовать, чтобы закрепить единый подход к работе." },
+            { id: "D", text: "Чаще обсуждать с ним сомнения и подбадривать, даже если сам сотрудник этого не просит." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Для такого сотрудника это легко превращается в лишний контроль и потерю автономии.",
+            B: "Верно. Здесь руководитель скорее признает мастерство, поддерживает самостоятельность и помогает ресурсами при необходимости.",
+            C: "Это уже выглядит как лишнее управление там, где сотрудник давно способен действовать сам.",
+            D: "Поддержка ценна, но если она не нужна, она может звучать как недоверие к уровню сотрудника."
+          }
+        },
+        {
+          id: "Q06",
+          question_type: "single_choice",
+          question_text: "Руководитель ставит задачу сотруднику, который впервые сталкивается с подобной работой. Какой вариант разговора выглядит сильнее?",
+          options: [
+            { id: "A", text: "Цель ты понял, дальше сам выбери способ, а я посмотрю уже по готовому результату, что получилось." },
+            { id: "B", text: "Давай я обозначу, что нужно сделать, как мы будем это делать, где риски и когда сверимся по промежуточному результату." },
+            { id: "C", text: "Расскажи, как бы ты сам действовал, а я в основном постараюсь не вмешиваться и просто тебя поддержу." },
+            { id: "D", text: "Смысл задачи ты примерно понимаешь, поэтому лучше сразу начать, а ясность появится уже по ходу работы." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Для нового типа задач это слишком рано и слишком свободно.",
+            B: "Верно. Здесь руководитель дает структуру, план и границы, которых сотруднику сейчас объективно не хватает.",
+            C: "Это хорошая идея для более зрелого уровня, но не для старта в новой задаче.",
+            D: "Такая логика часто приводит к лишним ошибкам, потере времени и ощущению брошенности."
+          }
+        },
+        {
+          id: "Q07",
+          question_type: "single_choice",
+          question_text: "Сотрудник уже не новичок в задаче, но явно устал, сомневается и не понимает, как выбраться из серии неудачных попыток. Какой вариант поведения руководителя выглядит сильнее?",
+          options: [
+            { id: "A", text: "Больше объяснять, вовлекать в обсуждение, давать опору, объяснять важность задачи и вместе корректировать следующие шаги." },
+            { id: "B", text: "Просто напомнить о сроках и качестве, чтобы сотрудник собрался и перестал тратить время на сомнения." },
+            { id: "C", text: "Сразу забрать у него часть задачи, чтобы не перегружать и не терять общий темп по результату." },
+            { id: "D", text: "Перевести встречу в свободное обсуждение без конкретики, чтобы в первую очередь снять эмоциональное напряжение." }
+          ],
+          correct_answer: "A",
+          points: 2,
+          answer_feedback: {
+            A: "Верно. Здесь сотруднику мало либо только поддержки, либо только директивности — ему нужна комбинация обоих элементов.",
+            B: "Сроки не заменяют ни обучения, ни возврата мотивации.",
+            C: "Иногда это нужно, но как основной ход это закрепляет ощущение «я не справляюсь».",
+            D: "Снять напряжение важно, но если в разговоре нет выхода к следующему шагу, ситуация останется на месте."
+          }
+        },
+        {
+          id: "Q08",
+          question_type: "single_choice",
+          question_text: "Сотрудник умеет делать задачу, но стал медленнее, осторожнее и чаще спрашивает подтверждение. Какой вариант поведения руководителя выглядит сильнее?",
+          options: [
+            { id: "A", text: "Чаще давать инструкции и контролировать детали, чтобы убрать неопределенность и ускорить сотрудника." },
+            { id: "B", text: "Слушать, помогать разобрать сомнения, обсуждать варианты и подчеркивать уже имеющуюся у сотрудника компетентность." },
+            { id: "C", text: "Убрать почти все обсуждения и оставить только контроль по финальному сроку, чтобы он не привыкал к поддержке." },
+            { id: "D", text: "Вернуть сотрудника к самому простому формату работы, пока он полностью не восстановит уверенность." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Здесь руководитель лечит сомнение чрезмерной директивностью.",
+            B: "Верно. Если умения уже есть, то задача руководителя — помочь человеку снова опереться на них.",
+            C: "Это слишком резкое ослабление контакта в момент, когда человеку нужна именно поддержка.",
+            D: "Временно это может снизить риск, но не поможет сотруднику вернуться к зрелому уровню в основной задаче."
+          }
+        },
+        {
+          id: "Q09",
+          question_type: "single_choice",
+          question_text: "Итог задачи у сотрудника получился слабым. Руководитель видит, что дело не в навыках и не в отношении сотрудника, а в том, что смежный отдел задержал критичные данные, а полномочий решить вопрос напрямую у сотрудника не было. Какой вывод руководителя выглядит сильнее?",
+          options: [
+            { id: "A", text: "Стиль был выбран неверно, нужно просто точнее подстроить поведение под сотрудника в следующий раз." },
+            { id: "B", text: "Нужно обсудить ресурсы и полномочия, потому что проблема лежит вне прямого контроля сотрудника." },
+            { id: "C", text: "Главная причина — сотрудник недостаточно замотивирован, иначе он нашел бы способ продавить ситуацию." },
+            { id: "D", text: "Это признак того, что сотрудник не подходит под задачу и его стоит убирать из этой зоны ответственности." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Иногда дело не в стиле, а в самой конструкции ситуации.",
+            B: "Верно. Когда проблема вне контроля сотрудника, руководителю нужно не только подбирать стиль, но и обеспечивать условия.",
+            C: "Так легко ошибочно обвинить мотивацию там, где человек просто уперся в ограничение системы.",
+            D: "Это слишком быстрый и жесткий вывод без анализа реальной причины сбоя."
+          }
+        },
+        {
+          id: "Q10",
+          question_type: "single_choice",
+          question_text: "Руководитель формулирует задачу сотруднику. Какой вариант выглядит сильнее с точки зрения качественной постановки?",
+          options: [
+            { id: "A", text: "Нужно улучшить взаимодействие со смежниками и к концу месяца заметно снизить количество конфликтов по этой теме." },
+            { id: "B", text: "К 30 июня согласуй единый шаблон передачи заявок со смежной командой и сократи средний срок ответа с двух дней до одного." },
+            { id: "C", text: "Возьми на себя тему взаимодействия со смежниками и по ходу предложи решение, которое все смогут принять без напряжения." },
+            { id: "D", text: "Посмотри, что можно улучшить в процессе, и к концу месяца покажи, насколько дальше мы сможем продвинуться по результату." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Направление понятно, но критерии и измерение пока слишком расплывчаты.",
+            B: "Верно. Здесь есть конкретика, измерение, срок и понятный ожидаемый результат.",
+            C: "Формулировка звучит содержательно, но она оставляет слишком много пространства для догадок о результате.",
+            D: "Это хорошее обсуждение темы, но слабая постановка управляемой задачи."
+          }
+        },
+        {
+          id: "Q11",
+          question_type: "single_choice",
+          question_text: "Руководитель видит сотрудника, который очень воодушевлен новой задачей и говорит: «Я уверен, что все сделаю быстро, тут точно ничего сложного». При этом реального опыта в такой работе у него нет. Какой вывод руководителя выглядит сильнее?",
+          options: [
+            { id: "A", text: "Высокая уверенность означает, что можно сразу ослабить контроль и проверить результат уже на финальном этапе." },
+            { id: "B", text: "Энтузиазм полезен, но его нельзя принимать за доказательство способности; сначала нужно диагностировать реальные умения под задачу." },
+            { id: "C", text: "Если сотрудник уверен, лучше не перегружать его уточняющими вопросами, иначе можно случайно сбить хороший настрой." },
+            { id: "D", text: "В такой ситуации лучше не обсуждать риски, потому что на старте важнее сохранить воодушевление, а не говорить о сложностях." }
+          ],
+          correct_answer: "B",
+          points: 2,
+          answer_feedback: {
+            A: "Это как раз тот случай, когда легко перепутать уверенность и реальную готовность.",
+            B: "Верно. Энтузиазм — не замена способности, особенно в новой задаче.",
+            C: "Избежать лишнего давления важно, но отказ от диагностики потом обойдется дороже.",
+            D: "Если руководитель боится обсуждать риски, он не защищает мотивацию, а просто отказывается от управления."
+          }
+        },
+        {
+          id: "Q12",
+          question_type: "single_choice",
+          question_text: "Один и тот же сотрудник блестяще ведет текущих клиентов, но впервые готовит годовой бюджет подразделения. Какой управленческий вывод выглядит сильнее?",
+          options: [
+            { id: "A", text: "Если человек силен в операционной работе, его можно сразу рассматривать как сильного и в новой аналитической задаче." },
+            { id: "B", text: "Правильнее использовать один и тот же стиль к сотруднику во всех задачах, чтобы не создавать ощущение непоследовательности." },
+            { id: "C", text: "По одной задаче сотрудник может быть почти автономен, а по другой нуждаться в подробной структуре и обучении." },
+            { id: "D", text: "Лучше ориентироваться на общее впечатление о сотруднике, потому что так меньше риска переусложнить диагностику лишними нюансами." }
+          ],
+          correct_answer: "C",
+          points: 2,
+          answer_feedback: {
+            A: "Это распространенная ошибка переноса сильной зоны на новую задачу без реальной проверки.",
+            B: "Последовательность важна, но не ценой неадекватного стиля.",
+            C: "Верно. Ситуационное руководство строится именно на том, что уровень человека меняется от задачи к задаче.",
+            D: "Общее впечатление — плохой советчик там, где нужна точная управленческая диагностика."
+          }
+        },
+        {
+          id: "Q13",
+          section_title: "Блок 2. Самооценка",
+          question_type: "likert_scale",
+          question_text: "Когда ставлю задачу сотруднику, я сначала делаю ее достаточно конкретной, чтобы было понятно, что именно нужно сделать, как будет оцениваться результат и к какому сроку он нужен.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "У вас, вероятно, уже на старте теряется управляемость: сотрудник догадывается о результате, а не получает ясную рамку.",
+            "3": "База есть, но под нагрузкой вы можете быстро возвращаться к слишком общим формулировкам.",
+            "4-5": "Это сильная практика, если вы сохраняете такую ясность не только в простых, но и в неудобных задачах."
+          }
+        },
+        {
+          id: "Q14",
+          question_type: "likert_scale",
+          question_text: "Перед тем как выбрать стиль поведения, я оцениваю, насколько сотрудник готов именно к этой задаче, а не опираюсь только на общее впечатление о нем.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "У вас высокий риск выбирать стиль по привычке, а не по реальной ситуации.",
+            "3": "Понимание есть, но на практике вы, вероятно, не всегда удерживаете фокус именно на задаче.",
+            "4-5": "Это сильная основа ситуационного руководства, если вы делаете такую диагностику регулярно, а не только в сложных случаях."
+          }
+        },
+        {
+          id: "Q15",
+          question_type: "likert_scale",
+          question_text: "Когда сотрудник сомневается или буксует, я различаю, где ему не хватает умений, а где проблема скорее в уверенности, мотивации или перегрузе.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "Вы, скорее всего, слишком легко смешиваете разные причины и лечите все одним и тем же стилем.",
+            "3": "Отдельные различия вы уже видите, но пока это не выглядит устойчивой управленческой привычкой.",
+            "4-5": "Это зрелый навык, если вы не сводите любую проблему либо к «не умеет», либо к «не хочет»."
+          }
+        },
+        {
+          id: "Q16",
+          question_type: "likert_scale",
+          question_text: "Я могу сознательно менять свое поведение: где-то больше объяснять и структурировать, а где-то больше слушать, поддерживать и отдавать автономию.",
+          options: [
+            { id: "1", text: "Почти никогда" },
+            { id: "2", text: "Редко" },
+            { id: "3", text: "Иногда" },
+            { id: "4", text: "Часто" },
+            { id: "5", text: "Почти всегда" }
+          ],
+          points_map: { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5 },
+          answer_feedback: {
+            "1-2": "Скорее всего, вы управляете в одном любимом стиле и ждете, что сотрудники подстроятся под него сами.",
+            "3": "Гибкость уже появляется, но в напряженных ситуациях вы можете быстро откатываться в привычный способ руководства.",
+            "4-5": "Это сильная управленческая база, если ваша гибкость не случайна, а опирается на реальную диагностику ситуации."
+          }
+        }
+      ]
+    };
+
+    const form = document.getElementById("testForm");
+    const resultCard = document.getElementById("resultCard");
+    const progressText = document.getElementById("progressText");
+    const errorBox = document.getElementById("errorBox");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function feedbackClass(question, selectedId) {
+      if (question.question_type === "likert_scale") {
+        const num = Number(selectedId);
+        if (num >= 4) return "ok";
+        if (num === 3) return "info";
+        return "warn";
+      }
+      return selectedId === question.correct_answer ? "ok" : "warn";
+    }
+
+    function getLikertFeedback(question, selectedId) {
+      const n = Number(selectedId);
+      if (n <= 2) return question.answer_feedback["1-2"];
+      if (n === 3) return question.answer_feedback["3"];
+      return question.answer_feedback["4-5"];
+    }
+
+    function getFeedbackText(question, selectedId) {
+      if (question.question_type === "likert_scale") {
+        return getLikertFeedback(question, selectedId);
+      }
+      return question.answer_feedback[selectedId] || "";
+    }
+
+    function createQuestionCard(question, index) {
+      const card = document.createElement("section");
+      card.className = "card";
+      card.dataset.questionId = question.id;
+
+      const sectionTitle = question.section_title
+        ? `<div class="section-title">${escapeHtml(question.section_title)}</div>`
+        : "";
+
+      const optionsHtml = question.options.map(opt => `
+        <label class="option">
+          <input type="radio" name="${escapeHtml(question.id)}" value="${escapeHtml(opt.id)}" />
+          <span class="option-id">${escapeHtml(opt.id)}.</span>
+          ${escapeHtml(opt.text)}
+        </label>
+      `).join("");
+
+      card.innerHTML = `
+        ${sectionTitle}
+        <div class="q-head">
+          <div class="q-num">${index + 1}</div>
+          <div>
+            <h3>${escapeHtml(question.question_text)}</h3>
+          </div>
+        </div>
+        <div class="options">${optionsHtml}</div>
+        <div class="feedback" id="feedback-${escapeHtml(question.id)}"></div>
+      `;
+      return card;
+    }
+
+    function renderForm() {
+      form.innerHTML = "";
+      testData.questions.forEach((q, i) => {
+        form.appendChild(createQuestionCard(q, i));
+      });
+
+      form.addEventListener("change", (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        const questionId = target.name;
+        const question = testData.questions.find(q => q.id === questionId);
+        if (!question) return;
+
+        const feedbackEl = document.getElementById(`feedback-${questionId}`);
+        const selectedId = target.value;
+        const text = getFeedbackText(question, selectedId);
+        const cls = feedbackClass(question, selectedId);
+
+        feedbackEl.textContent = text;
+        feedbackEl.className = `feedback show ${cls}`;
+        updateProgress();
+      });
+    }
+
+    function getAnswers() {
+      const answers = {};
+      testData.questions.forEach(q => {
+        const checked = form.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = checked ? checked.value : null;
+      });
+      return answers;
+    }
+
+    function updateProgress() {
+      const answers = getAnswers();
+      const answered = Object.values(answers).filter(Boolean).length;
+      progressText.textContent = `Отвечено: ${answered} из ${testData.questions.length}`;
+    }
+
+    function allAnswered(answers) {
+      return Object.values(answers).every(Boolean);
+    }
+
+    function findProfile(score) {
+      return testData.result_profiles.find(p => score >= p.min && score <= p.max);
+    }
+
+    function calculateResult() {
+      const answers = getAnswers();
+
+      if (!allAnswered(answers)) {
+        errorBox.classList.add("show");
+        resultCard.classList.remove("show");
+        return;
+      }
+
+      errorBox.classList.remove("show");
+
+      let objectiveScore = 0;
+      let behavioralScore = 0;
+
+      testData.questions.forEach(q => {
+        const answer = answers[q.id];
+        if (q.question_type === "likert_scale") {
+          behavioralScore += Number(q.points_map[answer] || 0);
+        } else {
+          objectiveScore += answer === q.correct_answer ? q.points : 0;
+        }
+      });
+
+      const objectivePct = Math.round((objectiveScore / testData.scoring_model.objective_max_score) * 100);
+      const behavioralPct = Math.round((behavioralScore / testData.scoring_model.behavioral_max_score) * 100);
+      const overallIndex = Math.round(
+        testData.scoring_model.objective_weight * objectivePct +
+        testData.scoring_model.behavioral_weight * behavioralPct
+      );
+
+      const profile = findProfile(overallIndex);
+
+      resultCard.innerHTML = `
+        <h2>Ваш результат: ${escapeHtml(profile.title)}</h2>
+        <p>${escapeHtml(profile.summary)}</p>
+
+        <div class="highlight-box">
+          <p><span class="strong-text">Сильная сторона.</span> ${escapeHtml(profile.strengths_text)}</p>
+          <p style="margin-bottom:0;"><span class="grow-text">Зона роста.</span> ${escapeHtml(profile.growth_text)}</p>
+        </div>
+
+        <p class="footer-note">${escapeHtml(profile.cta)}</p>
+      `;
+
+      resultCard.classList.add("show");
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetTest() {
+      form.reset();
+      document.querySelectorAll(".feedback").forEach(el => {
+        el.className = "feedback";
+        el.textContent = "";
+      });
+      errorBox.classList.remove("show");
+      resultCard.classList.remove("show");
+      resultCard.innerHTML = "";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", calculateResult);
+    resetBtn.addEventListener("click", resetTest);
+
+    renderForm();
+    updateProgress();
+  </script>
+</body>
+</html>
